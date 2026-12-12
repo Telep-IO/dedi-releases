@@ -82,7 +82,7 @@ Give Codex, Claude Code or another coding agent a local playtest task and a way 
 
 ## Copy a starting prompt
 ~~~
-Read https://dedi-run.equal-ball-3012.chatgpt.site/llms.txt and use Dedi to set up a local multiplayer playtest for this project. Check compatibility first. Ask before downloading, changing files, sharing publicly or spending money.
+Read https://dedi.run/llms.txt and use Dedi to set up a local multiplayer playtest for this project. Check compatibility first. Ask before downloading, changing files, sharing publicly or spending money.
 ~~~
 ## Discover and install
 Read /llms.txt for the index or /llms-full.txt for the full guide. Check /release.json for platform, URL, version and SHA-256. Use /SKILL.md as a reusable set of instructions for a coding agent that supports skills. Review its contents before installing it in your agent’s skills directory under dedi/SKILL.md.

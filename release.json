@@ -13,5 +13,5 @@
   "installer_url": "https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/install.sh",
   "installer_sha256": "4beff84f95f30f3e0fbeae6b828dcc8e8036a2eea35084c1d6862a8b7a6027e8",
   "executable": "dedi-demo/dedi",
-  "docs": "https://dedi-run.equal-ball-3012.chatgpt.site/docs/"
+  "docs": "https://dedi.run/docs/"
 }

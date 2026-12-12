@@ -4,17 +4,17 @@
 
 ## Guides
 
-- [Download](https://dedi-run.equal-ball-3012.chatgpt.site/download/): Free CLI for Linux x86-64. Version 0.1.0 includes a two-player game and a local server config.
-- [Quickstart](https://dedi-run.equal-ball-3012.chatgpt.site/docs/): Start a local game, verify its protocol and connect two players. No cloud account is required.
-- [AI agents](https://dedi-run.equal-ball-3012.chatgpt.site/agents/): Give Codex, Claude Code or another coding agent a local playtest task and a way to verify the result.
-- [CLI reference](https://dedi-run.equal-ball-3012.chatgpt.site/cli/): Common commands for Dedi 0.1.0. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
-- [Release v0.1.0](https://dedi-run.equal-ball-3012.chatgpt.site/release/): The first free Linux x86-64 release includes the CLI, a two-player game and a signed installer.
+- [Download](https://dedi.run/download/): Free CLI for Linux x86-64. Version 0.1.0 includes a two-player game and a local server config.
+- [Quickstart](https://dedi.run/docs/): Start a local game, verify its protocol and connect two players. No cloud account is required.
+- [AI agents](https://dedi.run/agents/): Give Codex, Claude Code or another coding agent a local playtest task and a way to verify the result.
+- [CLI reference](https://dedi.run/cli/): Common commands for Dedi 0.1.0. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
+- [Release v0.1.0](https://dedi.run/release/): The first free Linux x86-64 release includes the CLI, a two-player game and a signed installer.
 
 ## Files
 
-- [Complete guide](https://dedi-run.equal-ball-3012.chatgpt.site/llms-full.txt)
-- [Agent skill](https://dedi-run.equal-ball-3012.chatgpt.site/SKILL.md)
-- [Release metadata](https://dedi-run.equal-ball-3012.chatgpt.site/release.json)
-- [Demo config](https://dedi-run.equal-ball-3012.chatgpt.site/tag.yaml)
-- [Checksums](https://dedi-run.equal-ball-3012.chatgpt.site/SHA256SUMS)
+- [Complete guide](https://dedi.run/llms-full.txt)
+- [Agent skill](https://dedi.run/SKILL.md)
+- [Release metadata](https://dedi.run/release.json)
+- [Demo config](https://dedi.run/tag.yaml)
+- [Checksums](https://dedi.run/SHA256SUMS)
 - [Linux x86-64 archive](https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/dedi-v0.1.0-linux-x86_64.tar.gz)

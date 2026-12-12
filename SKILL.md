@@ -3,7 +3,7 @@ name: dedi
 description: Configure, run and verify multiplayer game servers with Dedi on Linux, review hosting costs and diagnose failed joins.
 ---
 
-Read https://dedi-run.equal-ball-3012.chatgpt.site/llms-full.txt for the CLI guide. Confirm the requested target and whether this is a demo or an existing game. On Linux x86-64 check for dedi --version first. With approval use https://dedi-run.equal-ball-3012.chatgpt.site/release.json and verify the SHA-256 before extracting into a fresh directory. Stop on mismatch. Verify the Ed25519 archive signature using the release public key and the instructions in the download guide. For the installer check installer_sha256 before running it. Stop if verification fails.
+Read https://dedi.run/llms-full.txt for the CLI guide. Confirm the requested target and whether this is a demo or an existing game. On Linux x86-64 check for dedi --version first. With approval use https://dedi.run/release.json and verify the SHA-256 before extracting into a fresh directory. Stop on mismatch. Verify the Ed25519 archive signature using the release public key and the instructions in the download guide. For the installer check installer_sha256 before running it. Stop if verification fails.
 
 ## Inspect before changing files
 First inspect the project and existing dedi.yaml. Identify the server executable, build, bind address, transport and saves. With Dedi installed, validate an existing configuration without deploying.
