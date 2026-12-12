@@ -1,0 +1,17 @@
+{
+  "name": "dedi",
+  "version": "0.1.0",
+  "channel": "release",
+  "platform": "linux-x86_64",
+  "url": "https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/dedi-v0.1.0-linux-x86_64.tar.gz",
+  "sha256": "0e434fe6ec44862ff6bfc578e2c452e0cd35d4867b2f57e0c16a8b49472b10c8",
+  "signed": true,
+  "signature_url": "https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/dedi-v0.1.0-linux-x86_64.tar.gz.sig",
+  "signature_algorithm": "Ed25519",
+  "public_key_url": "https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/dedi-release.pub",
+  "public_key_sha256": "c3a36c395d86118345386801afe3dc3fc16c63cc35cc5883107a00f05daaa33a",
+  "installer_url": "https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/install.sh",
+  "installer_sha256": "4beff84f95f30f3e0fbeae6b828dcc8e8036a2eea35084c1d6862a8b7a6027e8",
+  "executable": "dedi-demo/dedi",
+  "docs": "https://dedi-run.equal-ball-3012.chatgpt.site/docs/"
+}

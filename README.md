@@ -1,5 +1,7 @@
 # Dedi v0.1.0
 
+[Website](https://dedi-run.equal-ball-3012.chatgpt.site) · [Documentation](https://dedi-run.equal-ball-3012.chatgpt.site/docs/) · [AI agents](https://dedi-run.equal-ball-3012.chatgpt.site/agents/) · [Release metadata](release.json)
+
 Run a multiplayer server locally, verify that it speaks your game's protocol and share it through a configured Dedi relay. The CLI and two-player terminal demo are free to install and use. Linux x86-64 is the first supported download.
 
 [Download v0.1.0](https://github.com/Telep-IO/dedi-releases/releases/tag/v0.1.0) · [Inspect installer](install.sh) · [Public key](dedi-release.pub)
