@@ -2,17 +2,17 @@
 
 https://dedi.run/download/
 
-Free CLI for Linux x86-64. Version 0.1.1 includes a two-player game and a local server config.
+Free CLI for Linux x86-64. Version 0.1.2 includes a two-player game and a local server config.
 
 ## Install for your Linux user
 From an empty directory, use curl, sha256sum, tar and OpenSSL 3. The installer verifies the archive checksum and Ed25519 signature. It stops if the destination exists. No sudo or account is required.
 After success this command reports the version to dedi.run for install counts. To skip reporting, run “export DEDI_TELEMETRY=0” first. No account or device ID is sent. Cloudflare receives standard request data including your IP address.
 ~~~
-curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.1/install.sh &&
-echo '15e7c88b69c3f9e3f33caadfad16da151960b442d1bb8a61ed966ede86a57742  install.sh' | sha256sum -c - &&
+curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.2/install.sh &&
+echo '023c194e54d6cf2d99c7d8ede98968e1c16419621e6204f66273c4a6273fed24  install.sh' | sha256sum -c - &&
 sh install.sh &&
 if [ "${DEDI_TELEMETRY:-1}" != 0 ] && [ -z "${DO_NOT_TRACK:-}" ]; then
-  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.1' https://dedi.run/api/install || :
+  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.2' https://dedi.run/api/install || :
 fi
 ~~~
 ## Run Dedi
@@ -24,13 +24,13 @@ dedi --version
 ## Verify a manual download
 Download the archive, signature and public key into an empty directory. Compare the public key SHA-256 to a trusted copy. The key file digest for this release is c3a36c395d86118345386801afe3dc3fc16c63cc35cc5883107a00f05daaa33a.
 ~~~
-echo '9dce6886561970a19e2f290bc1eed042096543e293509d2e100bcfa4d04a7224  dedi-v0.1.1-linux-x86_64.tar.gz' | sha256sum -c - &&
-openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.1-linux-x86_64.tar.gz -sigfile dedi-v0.1.1-linux-x86_64.tar.gz.sig &&
-tar -xzf dedi-v0.1.1-linux-x86_64.tar.gz
+echo '47f4b6414761201df24186031801156c0bf45aada456c093d4ce363756d0579c  dedi-v0.1.2-linux-x86_64.tar.gz' | sha256sum -c - &&
+openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.2-linux-x86_64.tar.gz -sigfile dedi-v0.1.2-linux-x86_64.tar.gz.sig &&
+tar -xzf dedi-v0.1.2-linux-x86_64.tar.gz
 ~~~
 The extracted dedi-demo directory includes both executables, a local YAML configuration and third-party notices.
 ## Uninstall
-Stop the game and back up changes to the demo. Remove the ~/.local/bin/dedi link and ~/.local/share/dedi/v0.1.1 directory created by the installer.
+Stop the game and back up changes to the demo. Remove the ~/.local/bin/dedi link and ~/.local/share/dedi/v0.1.2 directory created by the installer.
 
 # Play Terminal Tag locally with two players
 
@@ -42,27 +42,27 @@ Start a local game, verify its protocol and connect two players. No cloud accoun
 Run these commands in an empty directory on Linux x86-64. You need Bash, curl, sha256sum, OpenSSL 3 and tar.
 After success this command reports the version to dedi.run for install counts. To skip reporting, run “export DEDI_TELEMETRY=0” first. No account or device ID is sent. Cloudflare receives standard request data including your IP address.
 ~~~
-curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.1/install.sh &&
-echo '15e7c88b69c3f9e3f33caadfad16da151960b442d1bb8a61ed966ede86a57742  install.sh' | sha256sum -c - &&
+curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.2/install.sh &&
+echo '023c194e54d6cf2d99c7d8ede98968e1c16419621e6204f66273c4a6273fed24  install.sh' | sha256sum -c - &&
 sh install.sh &&
 if [ "${DEDI_TELEMETRY:-1}" != 0 ] && [ -z "${DO_NOT_TRACK:-}" ]; then
-  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.1' https://dedi.run/api/install || :
+  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.2' https://dedi.run/api/install || :
 fi
 ~~~
 ## Start the server
 In the installed demo directory, inspect dedi.yaml. Its build command checks for the bundled game. The server binds to loopback on port 7777. Keep this terminal running.
 ~~~
 export PATH="$HOME/.local/bin:$PATH"
-cd "$HOME/.local/share/dedi/v0.1.1" && ./dedi check &&
+cd "$HOME/.local/share/dedi/v0.1.2" && ./dedi check &&
 ./dedi dev up
 ~~~
 ## Verify the handshake
-Open another terminal in ~/.local/share/dedi/v0.1.1. Look for "verified":true. The probe sends DEDI? and expects TAG/1 without taking a player slot.
+Open another terminal in ~/.local/share/dedi/v0.1.2. Look for "verified":true. The probe sends DEDI? and expects TAG/1 without taking a player slot.
 ~~~
 ./dedi verify game --address 127.0.0.1:7777 --json
 ~~~
 ## Play tag
-Run this command in two separate terminals from ~/.local/share/dedi/v0.1.1.
+Run this command in two separate terminals from ~/.local/share/dedi/v0.1.2.
 ~~~
 ./tag-game client 127.0.0.1:7777
 ~~~
@@ -122,7 +122,7 @@ A separate HTTP API can deploy a supported browser game for a number of hours an
 
 https://dedi.run/cli/
 
-Common commands for Dedi 0.1.1. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
+Common commands for Dedi 0.1.2. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
 
 ## Configure a server
 For a make-based UDP server without a config, adapt the build command, artifact and arguments to your project. Initialization writes local files.
@@ -161,7 +161,7 @@ dedi server-logs game -n 50
 ~~~
 For an approved release, dedi deploy updates the running deployment. Use dedi rollback game to switch releases. A release rollback does not restore saved world data.
 
-# Dedi v0.1.1
+# Dedi v0.1.2
 
 https://dedi.run/release/
 
@@ -183,7 +183,7 @@ Run a Linux game server with Dedi, verify its TCP or UDP handshake as JSON and c
 ## What does Dedi need from my game?
 Use a Linux x86-64 runner with a trusted server build, its build tools and a way to drive two clients. Dedi starts the server. Your client or test script supplies gameplay inputs and assertions. A standalone single-player game or a client-only project needs a server first.
 ## Start a local server
-For the bundled example, install Dedi from https://dedi.run/download/ and enter ~/.local/share/dedi/v0.1.1. For your own game, start in the directory containing dedi.yaml. If it is missing, see https://dedi.run/docs/#use-your-own-project first. Check the build command and bind to loopback for a private test.
+For the bundled example, install Dedi from https://dedi.run/download/ and enter ~/.local/share/dedi/v0.1.2. For your own game, start in the directory containing dedi.yaml. If it is missing, see https://dedi.run/docs/#use-your-own-project first. Check the build command and bind to loopback for a private test.
 ~~~
 ./dedi check --show
 ./dedi dev up
@@ -294,7 +294,7 @@ Open http://127.0.0.1:8080 in two browser windows. Pick Red in one and Blue in t
 Run Orbit on loopback in a fresh directory. Use two independent browser contexts. Choose opposite teams, score once per team and compare the score in both windows after each move. Restart and verify persistence. Stop the process and report observed results. Keep the test local.
 ~~~
 ## How would a host rent a browser game server?
-Sign in at https://app.dedi.run and use the private sign-in token with dedi login https://app.dedi.run. Use CLI v0.1.1 or later to wait for the game link. Request a quote for the original orbit.mjs. The local-only copy cannot receive traffic from the game gateway. The quote does not upload the file or start a rental.
+Run dedi login https://app.dedi.run to check your saved session. If prompted, sign in at https://app.dedi.run, open Account, choose Copy CLI token and paste it in the terminal. Dedi saves the login on this computer. With v0.1.2 or newer, dedi login checks the saved server and dedi login --force lets you change accounts. GitHub and Google sessions last up to seven days. Signing out in the browser revokes that session. Request a quote for the original orbit.mjs. The local-only copy cannot receive traffic from the game gateway. The quote does not upload the file or start a rental.
 ~~~
 dedi launch orbit.mjs --name orbit --hours 4 --json
 ~~~
