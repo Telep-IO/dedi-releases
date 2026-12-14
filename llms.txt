@@ -1,14 +1,19 @@
 # Dedi
 
-> Multiplayer game server CLI for Linux x86-64. Run two-player tag locally, share TCP or UDP servers through a configured relay, or deploy Linux builds.
+> Multiplayer game server CLI for Linux x86-64. Test a multiplayer server from a coding agent or CI harness. Verify a handshake as JSON, run two-player tag locally without an account, share TCP or UDP servers through a configured relay, or deploy Linux builds.
 
 ## Guides
 
-- [Download](https://dedi.run/download/): Free CLI for Linux x86-64. Version 0.1.0 includes a two-player game and a local server config.
+- [Download](https://dedi.run/download/): Free CLI for Linux x86-64. Version 0.1.1 includes a two-player game and a local server config.
 - [Quickstart](https://dedi.run/docs/): Start a local game, verify its protocol and connect two players. No cloud account is required.
-- [AI agents](https://dedi.run/agents/): Give Codex, Claude Code or another coding agent a local playtest task and a way to verify the result.
-- [CLI reference](https://dedi.run/cli/): Common commands for Dedi 0.1.0. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
-- [Release v0.1.0](https://dedi.run/release/): The first free Linux x86-64 release includes the CLI, a two-player game and a signed installer.
+- [Automated playtests](https://dedi.run/playtest/): Run a Linux game server with Dedi, verify its TCP or UDP handshake as JSON and check that two clients see the same move. Any harness with shell access can run the test.
+- [Joining and accounts](https://dedi.run/players/): Players use the game client and the server address supplied by the host. Local testing needs no Dedi login. Remote hosting depends on the host’s infrastructure.
+- [Browser game tutorial](https://dedi.run/browser-game/): Try Orbit in two browser windows, verify a shared score and save a round. The example runs on your computer with Node.js 24 or newer.
+- [Pricing](https://dedi.run/pricing/): Free runs games locally on your own computer. Pay is $0.12 per reserved hour on a dedicated server, from a $5 minimum credit purchase. Agents can pay the hourly rate in USDC.
+- [AI agents](https://dedi.run/agents/): Use ChatGPT to plan a playtest or a shell-enabled agent such as Codex or Claude Code to run it on Linux x86-64. No agent plugin is required.
+- [Agent payments](https://dedi.run/agent-api/): Deploy a supported Dedi game server with USDC on Base. Listing games and checking status are free. A server starts only after the payment is verified and settled.
+- [CLI reference](https://dedi.run/cli/): Common commands for Dedi 0.1.1. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
+- [Release v0.1.1](https://dedi.run/release/): The first free Linux x86-64 release includes the CLI, a two-player game and a signed installer.
 
 ## Files
 
@@ -16,5 +21,6 @@
 - [Agent skill](https://dedi.run/SKILL.md)
 - [Release metadata](https://dedi.run/release.json)
 - [Demo config](https://dedi.run/tag.yaml)
+- [Orbit example](https://dedi.run/orbit.mjs)
 - [Checksums](https://dedi.run/SHA256SUMS)
-- [Linux x86-64 archive](https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/dedi-v0.1.0-linux-x86_64.tar.gz)
+- [Linux x86-64 archive](https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.1/dedi-v0.1.1-linux-x86_64.tar.gz)

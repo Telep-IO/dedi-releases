@@ -1,27 +1,27 @@
-# Dedi v0.1.0
+# Dedi v0.1.1
 
 [Website](https://dedi.run) · [Documentation](https://dedi.run/docs/) · [AI agents](https://dedi.run/agents/) · [Release metadata](release.json)
 
 Run a multiplayer server locally, verify that it speaks your game's protocol and share it through a configured Dedi relay. The CLI and two-player terminal demo are free to install and use. Linux x86-64 is the first supported download.
 
-[Download v0.1.0](https://github.com/Telep-IO/dedi-releases/releases/tag/v0.1.0) · [Inspect installer](install.sh) · [Public key](dedi-release.pub)
+[Download v0.1.1](https://github.com/Telep-IO/dedi-releases/releases/tag/v0.1.1) · [Inspect installer](install.sh) · [Public key](dedi-release.pub)
 
 ## Install
 
 Use a fresh directory with curl, sha256sum, tar and OpenSSL 3. No sudo or account required.
 
 ```sh
-curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.0/install.sh &&
-echo '4beff84f95f30f3e0fbeae6b828dcc8e8036a2eea35084c1d6862a8b7a6027e8  install.sh' | sha256sum -c - &&
+curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.1/install.sh &&
+echo '15e7c88b69c3f9e3f33caadfad16da151960b442d1bb8a61ed966ede86a57742  install.sh' | sha256sum -c - &&
 sh install.sh
 ```
 
-The installer verifies the archive digest and Ed25519 signature. It creates a link at ~/.local/bin/dedi and keeps the files under ~/.local/share/dedi/v0.1.0. It stops if either path exists.
+The installer verifies the archive digest and Ed25519 signature. It creates a link at ~/.local/bin/dedi and keeps the files under ~/.local/share/dedi/v0.1.1. It stops if either path exists.
 
 ```sh
 export PATH="$HOME/.local/bin:$PATH"
 dedi --version
-cd "$HOME/.local/share/dedi/v0.1.0"
+cd "$HOME/.local/share/dedi/v0.1.1"
 dedi check
 dedi dev up
 ```
@@ -31,7 +31,7 @@ dedi dev up
 Run the following in each of two other terminals.
 
 ```sh
-cd "$HOME/.local/share/dedi/v0.1.0"
+cd "$HOME/.local/share/dedi/v0.1.1"
 ./tag-game client 127.0.0.1:7777
 ```
 
@@ -43,11 +43,11 @@ Download the archive, signature, SHA256SUMS and dedi-release.pub from the releas
 
 ```sh
 sha256sum -c SHA256SUMS &&
-openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.0-linux-x86_64.tar.gz -sigfile dedi-v0.1.0-linux-x86_64.tar.gz.sig
+openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.1-linux-x86_64.tar.gz -sigfile dedi-v0.1.1-linux-x86_64.tar.gz.sig
 ```
 
 ## Limits
 
-Local play works offline. Sharing requires a configured control plane and relay. Cloud deployment requires your own infrastructure or provider account and may incur charges. This release does not include managed hosting access. Review build commands before running any project.
+Local play works offline. Sharing requires a configured control plane and relay. Managed browser hosting requires a Dedi account and prepaid credits. See [pricing](https://dedi.run/pricing/). The CLI waits for the game link during a paid launch. If interrupted, check My games before retrying. Review build commands before running any project.
 
 To uninstall, stop the demo and remove the link and version directory after backing up any changes. The archive includes third-party notices. This repository contains distribution files only.
