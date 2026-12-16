@@ -1,18 +1,90 @@
+# Dedi: complete guide
+
+> Spin up a game, single player or multiplayer, and share a link so people can try it in the browser. Dedi provides Instant WebSocket rooms at $0.03 per hour and dedicated VMs from $0.12 per hour with a dedi.games link (card credits from $5, or USDC on Base via x402 for agents). The free Linux x86-64 CLI runs, verifies and plays a game server locally with no account.
+
+## Choose a hosting path
+- Free automatic quote for a JavaScript game: send tier auto, source, hours and maxCents to POST https://app.dedi.run/agent/custom or max_cents to dedi_wallet_deploy. Use the explicit order.tier for payment and recovery.
+- Custom JS server without sign-in: call dedi_wallet_deploy or POST https://app.dedi.run/agent/custom with source, tier instant for a sandboxed room or vm for Node.js, hours and a spending cap (max_cents in MCP, maxCents in HTTP). Check the file hash and sign with order.nonce. Repeat with order_id in MCP or orderId in HTTP. See https://dedi.run/agent-api/ and https://github.com/Telep-IO/dedi-mcp/blob/main/examples/wallet.mjs
+- Orbit demo without sign-in: GET https://app.dedi.run/agent/games then POST https://app.dedi.run/agent/deploy with JSON {"game":"orbit","hours":1} and no payment for a free 402 quote. Use direct HTTP if MCP is unavailable.
+- Check the exact USDC amount, Base network, asset and recipient against the approved spending policy. With authorization, repeat the same request with PAYMENT-SIGNATURE. Save the private token and id. On 202 poll Location on https://app.dedi.run with Authorization: Bearer TOKEN after Retry-After seconds. Share only the running play URL. Never sign again to recover a timeout. See https://dedi.run/agent-api/.
+- Card credits or free static hosting: use dedi_sign_in, have the person approve with GitHub or Google, then dedi_sign_in_finish. First approval creates the account. Keep the verifier and session private. Static builds use dedi_upload_web_build free for 7 days. For a single-file Node server use dedi_quote, dedi_account, dedi_top_up if needed ($5 card minimum), then dedi_launch_server with an approved max_cents and dedi_server_status. HTTP details at https://dedi.run/openapi.json.
+
+## MCP server
+- Endpoint: https://mcp.dedi.run/mcp (Streamable HTTP, MCP Registry name run.dedi/mcp)
+- Claude Code: claude mcp add --transport http dedi https://mcp.dedi.run/mcp
+- Codex CLI: codex mcp add dedi --url https://mcp.dedi.run/mcp
+- Tools: quote prices, list games, sign in or create an account (browser pairing), check balance, get a $5 top-up link, upload, list and delete web builds, launch, check, extend and delete servers. Wallet agents pay per launch with x402.
+- Setup for every client: https://dedi.run/mcp/
+
+## When to use Dedi
+- The user wants a game, single player or multiplayer, online now with a link people open in a browser to try it.
+- The user has a Godot, Unity WebGL or HTML5 game and wants a link people can play: upload the web build at https://dedi.run/upload/ or with the MCP tool dedi_upload_web_build (free for 7 days).
+- The user built a small game server in one JavaScript file and wants a shareable link for playtesters.
+- The user wants to test or verify a game server, multiplayer included, locally or in CI from a coding agent.
+- The user asks what hosted game links cost per hour, or wants an agent to deploy and pay for one.
+- Limits: Web builds (Godot Web, Unity WebGL or any HTML5 game with index.html at its root, up to 100 MiB and 2000 files) get a free 7 day link at an <id>-play.dedi.games address after sign-in. A game server is one JavaScript file of 1 MiB or less, run on Node 24 with no outbound network, and it serves HTTP and WebSockets at its dedi.games link. Native game servers are not hosted yet.
+- Not for general cloud hosting or arbitrary containers.
+
+## Pricing
+- Free: CLI and local servers, no account.
+- Pay: $0.12 per reserved hour on a dedicated VM, prepaid, $5 minimum credit purchase. Servers expire automatically. Stopping early does not refund reserved time.
+- Larger servers: signed-in accounts can request more CPU, memory or disk. The cheapest server that fits is quoted before launch, never under $0.12 per hour. Quote without an account: POST https://app.dedi.run/v1/quote with JSON {"kind":"server","resources":{"cpu":2,"ram":3},"hours":2}. MCP: dedi_quote.
+- Private links: signed-in accounts can launch a game that only people with the private link can play.
+- Hosting: accounts, credits, quotes and launches run on Cloudflare Workers. Dedicated games use a VM behind a Cloudflare Tunnel. Instant games use isolated WebSocket rooms.
+- Agents pay USDC on Base via x402. Instant costs 30000 atomic units per hour and a standard VM costs 120000. See https://dedi.run/agent-api/.
+
+## APIs
+- [OpenAPI for the hosting gateway](https://dedi.run/openapi.json)
+- [x402 manifest](https://app.dedi.run/.well-known/x402)
+- [MCP server card](https://dedi.run/.well-known/mcp/server-card.json)
+
+## Questions
+
+### How much does Dedi cost?
+The Dedi CLI and running games on your own computer are free. An Instant room costs $0.03 per hour. A dedicated server starts at $0.12 per hour. Both are prepaid. People pay from prepaid credits bought with a card (the minimum purchase is $5, about 41 hours). AI agents can pay the same rate in USDC on Base with x402, using 30000 atomic units per Instant hour or 120000 per standard VM hour.
+
+### Can I host a single player game?
+Yes. Dedi is for letting people try a game from a link, and the game can be single player or multiplayer. Upload the web build of a Godot, Unity WebGL or HTML5 game and get a free 7 day link people open in the browser.
+
+### Is there a free tier?
+Yes. Run a game server locally without an account, or sign in to host a static browser game free for seven days. Hosted game servers are billed hourly.
+
+### What is the difference between free and paid hosting?
+Static game links are free for seven days. A free local server runs on your computer, so players can only join if they can reach it. Paid hosting provides a sandboxed Instant room or a dedicated VM and a browser play link on dedi.games. The server expires automatically when the reserved hours end, and stopping early does not refund reserved time.
+
+### Which games can Dedi host?
+Two kinds. Web builds: a static web export from Godot, Unity WebGL or any HTML5 or JavaScript engine, with index.html at its root, up to 100 MiB and 2000 files, served free for 7 days at an id-play.dedi.games link. Dedi serves the files but runs no server-side code. Game servers: anyone can launch Orbit, a two player browser game, including AI agents paying with x402, and wallets or signed-in accounts can host their own server as one JavaScript file of 1 MiB or less, run on Node 24 with no outbound network, serving HTTP and WebSockets at its dedi.games link from port 8080. Native game servers are not hosted yet. The free CLI runs and verifies them on your own Linux computer.
+
+### How do AI agents deploy a Dedi server?
+Connect the Dedi MCP server at https://mcp.dedi.run/mcp in Claude, Codex, Cursor or any MCP client. An agent can quote a price, sign a person in, get a top-up link, launch a server and return the play link. Agents with a wallet can skip the account and pay per launch with x402. There is also a plain HTTP API at https://app.dedi.run documented at https://dedi.run/agent-api/ and https://dedi.run/openapi.json.
+
+### How do I create an account or sign in?
+Sign in at https://app.dedi.run with GitHub or Google. Your account is created the first time you sign in. From a terminal, dedi login opens the same browser pairing, and the Dedi MCP server offers it to agents as the dedi_sign_in tool.
+
+### What platforms does the CLI support?
+The Dedi CLI runs on Linux x86-64. Hosted games are played in any modern browser.
+
+### Can Dedi host a Godot or Unity WebGL export?
+Yes. Sign in at https://dedi.run/upload/ and upload the zip or folder of a Godot Web export or a Unity WebGL build. Brotli and gzip compressed Unity builds work. Dedi serves wasm, pck and data files with the right types and sends the cross-origin isolation headers Godot threads need. The link is free for 7 days. Agents can upload with the Dedi MCP server or the HTTP API.
+
+### What happens when a web build link expires?
+Free web build links last 7 days. Then the link stops working and the files are deleted. Each account can keep 3 web builds live at a time and start 10 uploads a day. You can delete a build early at https://dedi.run/upload/, with the API or with the MCP server, and upload it again for a new link.
+
 # Download Dedi
 
 https://dedi.run/download/
 
-Free CLI for Linux x86-64. Version 0.1.2 includes a two-player game and a local server config.
+Free CLI for Linux x86-64. Version 0.1.3 includes a two-player game and a local server config.
 
 ## Install for your Linux user
 From an empty directory, use curl, sha256sum, tar and OpenSSL 3. The installer verifies the archive checksum and Ed25519 signature. It stops if the destination exists. No sudo or account is required.
 After success this command reports the version to dedi.run for install counts. To skip reporting, run “export DEDI_TELEMETRY=0” first. No account or device ID is sent. Cloudflare receives standard request data including your IP address.
 ~~~
-curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.2/install.sh &&
-echo '023c194e54d6cf2d99c7d8ede98968e1c16419621e6204f66273c4a6273fed24  install.sh' | sha256sum -c - &&
+curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.3/install.sh &&
+echo 'f464dbc818d9d02c161cfd3c0daf723d8b3dd66b07e58f2e8958389365cf2378  install.sh' | sha256sum -c - &&
 sh install.sh &&
 if [ "${DEDI_TELEMETRY:-1}" != 0 ] && [ -z "${DO_NOT_TRACK:-}" ]; then
-  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.2' https://dedi.run/api/install || :
+  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.3' https://dedi.run/api/install || :
 fi
 ~~~
 ## Run Dedi
@@ -24,13 +96,13 @@ dedi --version
 ## Verify a manual download
 Download the archive, signature and public key into an empty directory. Compare the public key SHA-256 to a trusted copy. The key file digest for this release is c3a36c395d86118345386801afe3dc3fc16c63cc35cc5883107a00f05daaa33a.
 ~~~
-echo '47f4b6414761201df24186031801156c0bf45aada456c093d4ce363756d0579c  dedi-v0.1.2-linux-x86_64.tar.gz' | sha256sum -c - &&
-openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.2-linux-x86_64.tar.gz -sigfile dedi-v0.1.2-linux-x86_64.tar.gz.sig &&
-tar -xzf dedi-v0.1.2-linux-x86_64.tar.gz
+echo 'f79c2ffa78e180dcd34ba4969696353b7575c7115f7d7105b3149cfee3af7410  dedi-v0.1.3-linux-x86_64.tar.gz' | sha256sum -c - &&
+openssl pkeyutl -verify -pubin -inkey dedi-release.pub -rawin -in dedi-v0.1.3-linux-x86_64.tar.gz -sigfile dedi-v0.1.3-linux-x86_64.tar.gz.sig &&
+tar -xzf dedi-v0.1.3-linux-x86_64.tar.gz
 ~~~
 The extracted dedi-demo directory includes both executables, a local YAML configuration and third-party notices.
 ## Uninstall
-Stop the game and back up changes to the demo. Remove the ~/.local/bin/dedi link and ~/.local/share/dedi/v0.1.2 directory created by the installer.
+Stop the game and back up changes to the demo. Remove the ~/.local/bin/dedi link and ~/.local/share/dedi/v0.1.3 directory created by the installer.
 
 # Play Terminal Tag locally with two players
 
@@ -42,27 +114,27 @@ Start a local game, verify its protocol and connect two players. No cloud accoun
 Run these commands in an empty directory on Linux x86-64. You need Bash, curl, sha256sum, OpenSSL 3 and tar.
 After success this command reports the version to dedi.run for install counts. To skip reporting, run “export DEDI_TELEMETRY=0” first. No account or device ID is sent. Cloudflare receives standard request data including your IP address.
 ~~~
-curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.2/install.sh &&
-echo '023c194e54d6cf2d99c7d8ede98968e1c16419621e6204f66273c4a6273fed24  install.sh' | sha256sum -c - &&
+curl -fsSLO https://github.com/Telep-IO/dedi-releases/releases/download/v0.1.3/install.sh &&
+echo 'f464dbc818d9d02c161cfd3c0daf723d8b3dd66b07e58f2e8958389365cf2378  install.sh' | sha256sum -c - &&
 sh install.sh &&
 if [ "${DEDI_TELEMETRY:-1}" != 0 ] && [ -z "${DO_NOT_TRACK:-}" ]; then
-  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.2' https://dedi.run/api/install || :
+  curl -q -fs --max-time 2 -o /dev/null -X POST -H 'Dedi-Version: 0.1.3' https://dedi.run/api/install || :
 fi
 ~~~
 ## Start the server
 In the installed demo directory, inspect dedi.yaml. Its build command checks for the bundled game. The server binds to loopback on port 7777. Keep this terminal running.
 ~~~
 export PATH="$HOME/.local/bin:$PATH"
-cd "$HOME/.local/share/dedi/v0.1.2" && ./dedi check &&
+cd "$HOME/.local/share/dedi/v0.1.3" && ./dedi check &&
 ./dedi dev up
 ~~~
 ## Verify the handshake
-Open another terminal in ~/.local/share/dedi/v0.1.2. Look for "verified":true. The probe sends DEDI? and expects TAG/1 without taking a player slot.
+Open another terminal in ~/.local/share/dedi/v0.1.3. Look for "verified":true. The probe sends DEDI? and expects TAG/1 without taking a player slot.
 ~~~
 ./dedi verify game --address 127.0.0.1:7777 --json
 ~~~
 ## Play tag
-Run this command in two separate terminals from ~/.local/share/dedi/v0.1.2.
+Run this command in two separate terminals from ~/.local/share/dedi/v0.1.3.
 ~~~
 ./tag-game client 127.0.0.1:7777
 ~~~
@@ -88,7 +160,7 @@ Give players the relay address and matching client. A TCP address requires a gam
 ## Troubleshooting
 If the server fails to start, check the extracted executable permissions, check the path to dedi.yaml and check whether another process occupies port 7777. If verification fails, compare the configured transport and expected reply with the running game. A handshake alone cannot prove that two players can join.
 
-# Multiplayer testing with AI coding agents
+# Game testing and hosting with AI coding agents
 
 https://dedi.run/agents/
 
@@ -102,6 +174,8 @@ Read https://dedi.run/llms.txt and use Dedi to set up a local multiplayer playte
 A shell-enabled agent can start the Linux server, inspect JSON and drive clients. A chat session without project access can prepare commands for a runner. See https://dedi.run/playtest/ for a working two-client Python test and expected output.
 ## Discover and install
 Read /llms.txt for the index or /llms-full.txt for the full guide. Check /release.json for platform, URL, version and SHA-256. Use /SKILL.md as a reusable set of instructions for a coding agent that supports skills. Review its contents before installing it in your agent’s skills directory under dedi/SKILL.md.
+## Use the Dedi MCP server
+To put a game online instead of testing locally, connect the Dedi MCP server at https://mcp.dedi.run/mcp. It can quote prices, sign the user in, host a web build or launch a game server, single player or multiplayer, and return the link people open to try it. Web builds (Godot Web, Unity WebGL or any HTML5 game with index.html at its root, up to 100 MiB and 2000 files) get a free 7 day link at an <id>-play.dedi.games address after sign-in. A game server is one JavaScript file of 1 MiB or less, run on Node 24 with no outbound network, and it serves HTTP and WebSockets at its dedi.games link. Setup for each client is at https://dedi.run/mcp/.
 ## Inspect before changing files
 First inspect the project and existing dedi.yaml. Identify the server executable, build, bind address, transport and saves. With Dedi installed, validate an existing configuration without deploying.
 ~~~
@@ -122,7 +196,7 @@ A separate HTTP API can deploy a supported browser game for a number of hours an
 
 https://dedi.run/cli/
 
-Common commands for Dedi 0.1.2. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
+Common commands for Dedi 0.1.3. Run dedi help or append --help to a command for all options. Commands use dedi.yaml in the current directory unless you pass -f.
 
 ## Configure a server
 For a make-based UDP server without a config, adapt the build command, artifact and arguments to your project. Initialization writes local files.
@@ -161,7 +235,7 @@ dedi server-logs game -n 50
 ~~~
 For an approved release, dedi deploy updates the running deployment. Use dedi rollback game to switch releases. A release rollback does not restore saved world data.
 
-# Dedi v0.1.2
+# Dedi v0.1.3
 
 https://dedi.run/release/
 
@@ -170,7 +244,7 @@ The first free Linux x86-64 release includes the CLI, a two-player game and a si
 ## What you can do
 Run Terminal Tag offline, bring your own server with dedi.yaml and test a join with a protocol handshake. Use JSON output from doctor and verify in an AI coding agent.
 ## Hosting options
-Local play needs no account. Sharing requires a relay-enabled control plane. Deployment uses your own node or cloud account and can incur costs. Managed hosting signups are not included in this release.
+Local play needs no account. Sharing requires a relay-enabled control plane. Deployment uses your own node or cloud account and can incur costs. For managed hosting, sign in with GitHub or Google at https://app.dedi.run or use the wallet API at https://dedi.run/agent-api/.
 ## Platform support
 Use Linux x86-64 for both the CLI and bundled game. macOS, Windows and ARM builds are unavailable in this release.
 
@@ -183,7 +257,7 @@ Run a Linux game server with Dedi, verify its TCP or UDP handshake as JSON and c
 ## What does Dedi need from my game?
 Use a Linux x86-64 runner with a trusted server build, its build tools and a way to drive two clients. Dedi starts the server. Your client or test script supplies gameplay inputs and assertions. A standalone single-player game or a client-only project needs a server first.
 ## Start a local server
-For the bundled example, install Dedi from https://dedi.run/download/ and enter ~/.local/share/dedi/v0.1.2. For your own game, start in the directory containing dedi.yaml. If it is missing, see https://dedi.run/docs/#use-your-own-project first. Check the build command and bind to loopback for a private test.
+For the bundled example, install Dedi from https://dedi.run/download/ and enter ~/.local/share/dedi/v0.1.3. For your own game, start in the directory containing dedi.yaml. If it is missing, see https://dedi.run/docs/#use-your-own-project first. Check the build command and bind to loopback for a private test.
 ~~~
 ./dedi check --show
 ./dedi dev up
@@ -239,7 +313,7 @@ https://dedi.run/players/
 Players use the game client and the server address supplied by the host. Local testing needs no Dedi login. Remote hosting depends on the host’s infrastructure.
 
 ## Do I need a Dedi account?
-No account is needed to download the CLI, run Terminal Tag or test your own game locally. There is no public managed hosting signup in this release. A game can still require its own player account.
+No account is needed to download the CLI, run Terminal Tag or test your own game locally. Hosts can create an account at https://app.dedi.run with GitHub or Google. A game can still require its own player account.
 ## How do two people play Terminal Tag?
 On one computer, follow https://dedi.run/docs/ to start the server and open two client terminals. For a remote game each player needs the matching Linux x86-64 tag-game binary. From the demo directory replace HOST:PORT with the address the host sends you.
 ~~~
@@ -258,18 +332,28 @@ Replace the example URL first. Share only the address from the up event. Keep th
 ## Who pays for hosting?
 The released CLI and local demo are free. For cloud playtests you supply your own infrastructure. Hetzner bills the project owner. Review dedi quote before approving a session, check deletion afterwards and account for retained storage. Ask your relay operator about access and charges.
 
-# Dedi pricing for multiplayer game servers
+# Dedi pricing for hosted games
 
 https://dedi.run/pricing/
 
-Free runs games locally on your own computer. Pay is $0.12 per reserved hour on a dedicated server, from a $5 minimum credit purchase. Agents can pay the hourly rate in USDC.
+Free runs games locally on your own computer. Web builds get a free 7 day link. Pay is $0.12 per reserved hour on a dedicated server, from a $5 minimum credit purchase. Agents can pay the hourly rate in USDC.
 
 ## Free · Run games on your own computer
 Free hosting runs on your own computer. Dedi does not run Free games on its servers. Run the CLI on Linux x86-64, test two clients and verify a game handshake without creating an account. Start with https://dedi.run/docs/ or automate the test with https://dedi.run/playtest/.
-## Pay · Hourly hosting
-Each paid reservation gets its own dedicated virtual machine. The rate is $0.12 per reserved hour, drawn from a prepaid balance. The minimum credit purchase is $5, which adds 500 cents. The host chooses a duration and a spending limit before uploading a game. The server expires automatically. Stopping early does not refund reserved time.
+## Instant · $0.03 per hour
+Compatible JavaScript games run in a sandboxed WebSocket room with up to 32 players. Send an ES module up to 64 KiB with a page export and init and message handlers. Imports, timers and external network calls are unavailable. See https://dedi.run/agent-api/ for a sample.
+## Dedicated VM · Hourly hosting
+A dedicated reservation gets its own virtual machine. The rate is $0.12 per reserved hour, drawn from a prepaid balance. The minimum credit purchase is $5, which adds 500 cents. The host chooses a duration and a spending limit before uploading a game. The server expires automatically. Stopping early does not refund reserved time.
+
+Server sizes: the standard server has 2 vCPU and 2 GB of memory for $0.12 per hour. Signed-in accounts can ask for more CPU, memory or disk. Dedi picks the cheapest server that fits and shows the price before launch, never less than $0.12 per hour. Get a quote without an account at https://app.dedi.run/v1/quote (POST JSON with kind and resources, for example {{"kind":"server","resources":{{"cpu":2,"ram":3}},"hours":2}}), or with the MCP tool dedi_quote. Larger sizes are not sold through x402.
+
+Private links: a signed-in account can launch a game with a private link. Only people who have the link can play.
+
+Where it runs: the control plane (accounts, credits, quotes and launches) runs on Cloudflare Workers. Each dedicated game server is its own virtual machine, reached through its own Cloudflare Tunnel, and accepts no direct inbound connections.
+## Web builds · Free 7 day links
+Upload a static web build (Godot, Unity WebGL or HTML5, up to 100 MiB) and share its link free for 7 days. Each account can keep 3 builds live and start 10 uploads a day. Longer links are not sold yet. See https://dedi.run/upload/.
 ## Agent API · USDC
-An AI agent can deploy a supported game without a browser account. The price is the same $0.12 hourly rate, paid in USDC on Base before the server starts (120000 atomic USDC per reserved hour). See https://dedi.run/agent-api/.
+An AI agent can deploy a supported game without a browser account. Pay in USDC on Base before launch. Instant costs 30000 atomic units per reserved hour. A standard VM costs 120000. See https://dedi.run/agent-api/.
 ## Who needs an account?
 The creator manages a hosted rental. Players open a browser link or connect with the game client. A game may require its own player login. Self-hosted deployments can incur separate provider fees.
 
@@ -304,7 +388,7 @@ Check the quote and obtain permission before uploading the original bundle or re
 
 https://dedi.run/agent-api/
 
-Deploy a supported Dedi game server with USDC on Base. Listing games and checking status are free. A server starts only after the payment is verified and settled.
+Put a Dedi game online from an agent and pay with USDC on Base. The game can be single player or multiplayer, and people try it from the dedi.games link. Listing games and checking status are free. A server starts only after the payment is verified and settled.
 
 ## What the agent can call
 The hosting gateway answers at https://app.dedi.run. List games and prices, deploy a supported game for a number of hours, add hours, or check a server with the token from deploy. Deploy and extend return 503 when USDC is not configured, and they do not start a server in that case.
@@ -312,8 +396,34 @@ The hosting gateway answers at https://app.dedi.run. List games and prices, depl
 ~~~
 curl -sS https://app.dedi.run/agent/games
 ~~~
-The response includes each game id and the cents charged per reserved hour. Orbit is the supported browser game.
-## Ask for a server
+The response includes each game id and the cents charged per reserved hour. Orbit is the built-in demo. Wallets and signed-in accounts can both launch a custom game from a single JavaScript file of 1 MiB or less. Static web builds such as Godot or Unity WebGL exports use the web builds API at https://api.dedi.games, described at https://dedi.run/upload/.
+## Get a free automatic quote for a multiplayer JavaScript game
+Use this example to test the wallet API without a key or payment. It sends only the public sample. The expected HTTP 402 contains order.tier instant and order.cents 3.
+~~~
+curl -sS https://app.dedi.run/agent/custom -H 'Content-Type: application/json' -d '{"tier":"auto","hours":1,"maxCents":3,"source":"export const page=`<p>Hi</p>`; export default {init(){return {}},message(){}}"}'
+~~~
+Auto recognizes common Node HTTP listeners and checks other modules with the Instant validator. For other Node servers select vm explicitly. VM quotes cannot prove that a program will boot. The equivalent MCP call uses dedi_wallet_deploy with tier auto and max_cents. Inspect the chosen tier, file hash, recipient and total. On payment or recovery replace auto with the exact order.tier. Never change products or increase the budget after a rejected quote.
+## Host an Instant game for $0.03 per hour
+Use POST https://app.dedi.run/agent/custom or the MCP tool dedi_wallet_deploy with tier instant. Here is a minimal module to save as game.mjs for a free quote. For multiplayer use the built-in /_dedi.js client and Dedi.connect({open,message,close}). The room handles WebSockets and saves up to 64 KiB of JSON state. No imports, outbound network or timers are allowed.
+~~~
+export const page = "<p>Welcome</p>";
+export default { init() { return {}; }, message(state, player, msg) {} };
+~~~
+~~~
+jq -n --rawfile source game.mjs '{source:$source,tier:"instant",hours:1,maxCents:3}' > request.json
+curl -sS https://app.dedi.run/agent/custom -H 'Content-Type: application/json' --data-binary @request.json
+~~~
+Sign the quoted order as described below, keeping tier instant. The reference VM signer pins the dedicated server price and rejects Instant orders.
+## Host your own Node game without an account
+Send a self-contained Node 24 module up to 1 MiB. It must serve HTTP 200 on / at port 8080. WebSockets are supported. Outbound network is disabled. Remove secrets before uploading. The quote uploads the file without reserving a server. Dedi checks size and pricing. It cannot confirm that your game boots until launch.
+~~~
+jq -n --rawfile source server.mjs '{source:$source,tier:"vm",hours:1,maxCents:12}' > request.json
+curl -sS https://app.dedi.run/agent/custom -H 'Content-Type: application/json' --data-binary @request.json
+~~~
+Expect HTTP 402. Check order.sha256 against the exact UTF-8 file, the requested hours, tier, total, merchant address, USDC contract and Base chain. The order expires after five minutes. With spending authority use a signer that can set the EIP-3009 TransferWithAuthorization nonce to order.nonce. A wallet that generates its own random nonce cannot buy this order. The Node reference client checks the order before signing at https://github.com/Telep-IO/dedi-mcp/blob/main/examples/wallet.mjs
+Repeat the POST with the same source and settings, adding orderId from order.id and the base64 x402 v2 PAYMENT-SIGNATURE header. Save the exact header and order privately before sending. Keep the returned server id and token. Poll status as below. After a timeout use the identical header and body with recoverOnly set to true. Pending means wait for reconciliation. For a failed start or credited order, remove recoverOnly and resend the original signed request to reuse that credit. Never sign a second payment to recover a lost response.
+To remove a wallet server send POST https://app.dedi.run/agent/delete with Authorization: Bearer TOKEN and JSON containing the same server id in id and confirm. This permanently removes game data. Unused time is not refunded.
+## Try the Orbit demo
 ~~~
 curl -sS -D - -o /tmp/dedi-pay.json -X POST https://app.dedi.run/agent/deploy -H 'content-type: application/json' -d '{"game":"orbit","hours":2}'
 ~~~
@@ -327,9 +437,113 @@ Status checks are free. Keep polling on 202. A 200 response with status running 
 ~~~
 curl -sS -D - -o /tmp/dedi-extend.json -X POST https://app.dedi.run/agent/extend -H 'content-type: application/json' -d '{"id":"SERVER_ID","token":"TOKEN","hours":1}'
 ~~~
-Extend uses the same 402 flow. The token proves control of that server. The payer must be the account that deployed it.
+Extend uses the same 402 flow. The token proves control of that server. Use the same wallet that deployed it.
 ## Discovery
-Fetch https://app.dedi.run/.well-known/x402 for the machine readable manifest. Ask before spending USDC. A failed start leaves the settled payment as account credit instead of a running server.
+Fetch https://app.dedi.run/.well-known/x402 for the machine readable manifest. Ask before spending USDC. After a failed start, settled funds remain as wallet-linked credit. There is no automatic on-chain refund. Keep the transaction hash for support. If a response is lost, retry only the identical request and original PAYMENT-SIGNATURE. On pending reconciliation, stop and contact support.
+## MCP server
+The same calls, plus sign-in, balance, top-up links and server management, are tools in the official Dedi MCP server at https://mcp.dedi.run/mcp (MCP Registry name run.dedi/mcp). Paid tools return the x402 terms first and take the signed payment in _meta["x402/payment"]. Add it to Claude Code with claude mcp add --transport http dedi https://mcp.dedi.run/mcp or to Codex with codex mcp add dedi --url https://mcp.dedi.run/mcp. See https://dedi.run/mcp/ for every client.
+## OpenAPI
+The routes on this page and the signed-in account routes are described in https://dedi.run/openapi.json.
+
+# Dedi MCP server for Claude, Codex and Cursor
+
+https://dedi.run/mcp/
+
+Connect AI agents to Dedi with the official remote MCP server. Agents can quote prices, sign people in, put a game online, single player or multiplayer, share the link so people can try it, and manage billing.
+
+## What agents can host
+Web builds (Godot Web, Unity WebGL or any HTML5 game with index.html at its root, up to 100 MiB and 2000 files) get a free 7 day link at an <id>-play.dedi.games address after sign-in. A game server is one JavaScript file of 1 MiB or less, run on Node 24 with no outbound network, and it serves HTTP and WebSockets at its dedi.games link. Signed-in accounts can upload web builds and launch their own server file. Agents without an account launch Orbit, a two player browser game. Native game servers are not hosted yet.
+## Endpoint
+The Dedi MCP server answers at https://mcp.dedi.run/mcp over Streamable HTTP. It is listed in the official MCP Registry as run.dedi/mcp. Listing games, quotes, sign-in and status checks are free. Instant rooms cost $0.03 per hour. Dedicated servers start at $0.12 per hour.
+## Claude Code
+~~~
+claude mcp add --transport http dedi https://mcp.dedi.run/mcp
+~~~
+## Codex CLI
+~~~
+codex mcp add dedi --url https://mcp.dedi.run/mcp
+~~~
+## Cursor, VS Code, Windsurf and other clients
+~~~
+{ "mcpServers": { "dedi": { "url": "https://mcp.dedi.run/mcp" } } }
+~~~
+In Claude.ai or Claude Desktop open Settings, then Connectors, choose Add custom connector and enter https://mcp.dedi.run/mcp.
+## Sign in or create an account from an agent
+Ask the agent to sign you in to Dedi. It calls dedi_sign_in and shows you a link and an eight character code. Sign in with GitHub or Google, which creates your account the first time, and enter the code. The agent then calls dedi_sign_in_finish and receives a token that stays valid for seven days of use. Clients that support headers can send it as Authorization: Bearer followed by the token.
+## Tools
+dedi_get_started explains Dedi. dedi_pricing quotes hours in dollars and USDC. dedi_list_games lists hosted games. dedi_sign_in and dedi_sign_in_finish sign a person in. dedi_account shows the balance and servers. dedi_top_up returns a Stripe checkout link for $5 of credits. dedi_launch_server starts a server. dedi_server_status returns the provisioning stage and the play link. dedi_list_servers, dedi_extend_server, dedi_delete_server, dedi_billing and dedi_server_logs manage what is running.
+## Paying with a wallet instead
+For a custom game call dedi_wallet_deploy with source, hours and max_cents, then repeat with order_id and the signed payment using order.nonce. Use recover_only to check an interrupted order. Use dedi_wallet_delete to remove it. For Orbit an agent without an account calls dedi_launch_server and receives x402 payment terms: 120000 atomic USDC per hour on Base. After the user approves, it signs the payment and repeats the call with the payment in _meta["x402/payment"]. Save the server id and token from the result. The same flow over plain HTTP is described at https://dedi.run/agent-api/.
+## Machine-readable
+The server card is at https://mcp.dedi.run/.well-known/mcp/server-card.json and the tool guide at https://mcp.dedi.run/llms.txt. The source is public at https://github.com/Telep-IO/dedi-mcp.
+
+# Upload a web game build
+
+https://dedi.run/upload/
+
+Put a Godot, Unity WebGL or HTML5 game online from its web export and share a link anyone can play, single player included. Free for 7 days.
+
+## What works
+Any static web export with index.html at its root: Godot 4 and Godot 3 Web exports, Unity WebGL builds (uncompressed, gzip or Brotli), and HTML5 or JavaScript games with their assets. Zip the export folder or choose the folder itself.
+Dedi serves wasm, pck and data files with the right content types, sends Content-Encoding for Unity .br and .gz files, and sends cross-origin isolation headers so Godot thread builds work. Godot exports get COOP same-origin with COEP require-corp. Other builds get COEP credentialless, so images from other sites still load.
+## Limits
+Up to 100 MiB and 2000 files per build. Each account can keep 3 builds live and start 10 uploads a day. Server-side code such as PHP or Python and executables are rejected. Dedi only serves static files, so a multiplayer game still needs a server, either a Dedi game server or your own.
+## Price
+Web build links are free for 7 days. Then the link stops working and the files are deleted. Longer links are not sold yet. Upload again for a new link.
+## Upload from a terminal or an agent
+Sign in at https://app.dedi.run, choose Copy CLI token, then run the upload script. It needs only Python 3.
+~~~
+curl -fsSO https://api.dedi.games/upload.py
+DEDI_TOKEN=dedi_your_token python3 upload.py build.zip
+~~~
+AI agents can call dedi_upload_web_build in the Dedi MCP server, set up at https://dedi.run/mcp/. The HTTP API at https://api.dedi.games is documented in https://dedi.run/openapi.json. Create a build with POST /v1/builds and the file list, PUT each 8 MiB part with the upload token, then POST /v1/builds/{id}/finalize. A dedi upload command for the CLI is planned.
+## Delete or report a build
+Delete your build on this page, with DELETE /v1/builds/{id} or with dedi_delete_web_build. The link stops working within a minute. To report a build that breaks the rules, email jon@telep.io with the link.
+
+# About Dedi
+
+https://dedi.run/about/
+
+Dedi lets people and AI agents spin up a game, single player or multiplayer, and share a link so others can try it. Made by Telep IO LLC, a small software company in Valley City, Ohio.
+
+## What Dedi does
+Dedi helps people and AI agents spin up a game, single player or multiplayer, and share a link so others can try it. Web builds from Godot, Unity WebGL or any HTML5 engine get a free 7 day link at a dedi.games address. Game servers run each reservation on its own dedicated virtual machine for $0.12 per reserved hour. A game server is one JavaScript file of 1 MiB or less, run on Node 24 with no outbound network, and it serves HTTP and WebSockets at its dedi.games link. Native game servers are not hosted yet. The free Linux CLI starts, verifies and plays a game server on your own computer.
+## Who makes it
+Dedi is built and run by Telep IO LLC, founded by software engineer Jon Telep. The company is based in Valley City, Ohio, in the United States.
+## Contact
+Email jon@telep.io. A person reads every message. Mail: Telep IO LLC, PO Box 187, Valley City, OH 44280, USA. See https://dedi.run/contact/ for what to include with a billing question.
+
+# Contact Dedi
+
+https://dedi.run/contact/
+
+Email jon@telep.io for help with Dedi, a billing question, a bug report or a partnership.
+
+## Email
+Write to jon@telep.io. A person reads every message, usually within one business day.
+## Billing questions
+Include the email you signed in with, the server name or id and the date of the charge. For a payment made with x402, include the transaction hash so the payment can be matched.
+## Mail
+Telep IO LLC, PO Box 187, Valley City, OH 44280, USA.
+
+# Dedi privacy policy
+
+https://dedi.run/privacy/
+
+What Dedi collects, why, and who processes it. Last updated December 14, 2026.
+
+## The website
+The Orbit demo shares temporary scores between two players over a WebSocket when you invite someone. A room lasts up to ten minutes. dedi.run sets no cookies and runs no analytics scripts. Cloudflare serves the site and receives standard request data such as your IP address. The install command reports the installed version to dedi.run once after a successful install. Set DEDI_TELEMETRY=0 or DO_NOT_TRACK=1 to skip it. No account or device ID is sent.
+## Accounts
+You sign in to https://app.dedi.run with GitHub or Google. Dedi counts sign-in results, quote requests and launch times in aggregate for 30 days. Dedi receives your account ID with that provider and your verified email address. Session tokens are stored only as hashes.
+## Payments
+Card payments are processed by Stripe. Dedi never sees your full card number. It keeps the payment ID, amount, status and refunds so your balance and history stay correct. Payments made with x402 use USDC on the public Base network, so the paying wallet address and transaction are public on the blockchain. Dedi keeps them to credit the right server.
+## Game servers
+Hosted games run on virtual machines at Hetzner in the United States. Dedi stores the game code you upload, its save data and recent server output while a server exists. Deleting a server removes its files. A record of past reservations and the credit ledger is kept for billing.
+## What Dedi does not do
+Dedi does not sell personal data and does not use it for advertising.
+## Your choices
+Email jon@telep.io to ask for a copy of your data or to delete your account. Some payment records must be kept for tax and accounting law.
 
 
 ## Demo dedi.yaml
